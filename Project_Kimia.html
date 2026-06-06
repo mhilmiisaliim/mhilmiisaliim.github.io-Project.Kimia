@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChemLab — Portal Kimia Interaktif</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal: #0F6E56;
+      --teal-light: #E1F5EE;
+      --teal-mid: #1D9E75;
+      --teal-dark: #085041;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --red: #A32D2D;
+      --red-light: #FCEBEB;
+      --bg: #f4f6f5;
+      --bg-card: #ffffff;
+      --bg-secondary: #f0f2f1;
+      --text: #1a1a1a;
+      --text-muted: #5a6a65;
+      --text-hint: #8a9a95;
+      --border: rgba(0,0,0,0.1);
+      --border-hover: rgba(0,0,0,0.2);
+      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e1512;
+      --bg-card: #1a2420;
+      --bg-secondary: #232e29;
+      --text: #e8f0ec;
+      --text-muted: #8aaa99;
+      --text-hint: #567060;
+      --border: rgba(255,255,255,0.1);
+      --border-hover: rgba(255,255,255,0.2);
+      --shadow: 0 1px 4px rgba(0,0,0,0.3);
+      --teal-light: #0d2a22;
+      --blue-light: #0d1e35;
+      --amber-light: #2a1a05;
+      --red-light: #2a0d0d;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--teal);
+      color: #fff;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .site-header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+    .site-header h1 i { font-size: 16px; opacity: 0.85; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
+    .theme-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ── LAYOUT ── */
+    .layout { display: flex; max-width: 1100px; margin: 0 auto; gap: 0; }
+
+    /* ── SIDEBAR NAV ── */
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+      padding: 1.5rem 0.75rem;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+    .nav-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-hint); padding: 0 0.5rem; margin-bottom: 6px; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-btn i { width: 16px; text-align: center; font-size: 14px; }
+    .nav-btn:hover { background: var(--bg-secondary); color: var(--text); }
+    .nav-btn.active { background: var(--teal-light); color: var(--teal); font-weight: 500; }
+    [data-theme="dark"] .nav-btn.active { color: var(--teal-mid); }
+
+    /* ── MAIN CONTENT ── */
+    .main { flex: 1; padding: 1.5rem 1.5rem 3rem; min-width: 0; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .page-title { font-size: 20px; font-weight: 600; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; }
+    .page-title i { color: var(--teal); }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: var(--teal); font-size: 15px; }
+
+    /* ── GRIDS ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 700px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 1rem; }
+      .mobile-nav { display: flex !important; }
+    }
+
+    /* ── MOBILE NAV ── */
+    .mobile-nav {
+      display: none;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 0.75rem 1rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+    }
+    .mobile-nav .nav-btn { white-space: nowrap; flex-shrink: 0; width: auto; }
+
+    /* ── FORM ELEMENTS ── */
+    label { font-size: 12.5px; color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 500; }
+    input, select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      background: var(--bg-secondary);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--teal-mid); background: var(--bg-card); }
+    .mb8 { margin-bottom: 8px; }
+    .mb12 { margin-bottom: 12px; }
+    .mb16 { margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; align-items: flex-end; }
+    .row > div:first-child { flex: 1; }
+    select.unit { width: auto; flex-shrink: 0; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 8px 18px;
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.98); }
+
+    /* ── RESULT BOX ── */
+    .result-box {
+      background: var(--teal-light);
+      border: 1px solid rgba(15,110,86,0.15);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      min-height: 42px;
+      line-height: 1.6;
+    }
+    .result-val { font-size: 22px; font-weight: 700; color: var(--teal); }
+    .result-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── PERIODIC TABLE ── */
+    .pt-scroll { overflow-x: auto; padding-bottom: 8px; }
+    .pt-grid { display: grid; grid-template-columns: repeat(18, minmax(44px, 1fr)); gap: 3px; min-width: 820px; }
+    .pt-cell {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 3px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .pt-cell:hover { transform: scale(1.1); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border-color: var(--teal-mid); }
+    .pt-cell .sym { font-size: 13px; font-weight: 700; }
+    .pt-cell .num { font-size: 9px; color: var(--text-hint); }
+    .pt-cell .nm { font-size: 9px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-cell.nonmetal     { background: #dcf5ea; }
+    .pt-cell.alkali       { background: #fff3d6; }
+    .pt-cell.alkali-earth { background: #ffe9b5; }
+    .pt-cell.transition   { background: #ddeeff; }
+    .pt-cell.metalloid    { background: #eae5ff; }
+    .pt-cell.halogen      { background: #ffe0e0; }
+    .pt-cell.noble        { background: #e8f7d0; }
+    .pt-cell.lanthanide   { background: #fde8f4; }
+    .pt-cell.actinide     { background: #ede8e0; }
+    [data-theme="dark"] .pt-cell.nonmetal     { background: #0d2a1e; }
+    [data-theme="dark"] .pt-cell.alkali       { background: #2a1e05; }
+    [data-theme="dark"] .pt-cell.alkali-earth { background: #2a1a00; }
+    [data-theme="dark"] .pt-cell.transition   { background: #0d1e35; }
+    [data-theme="dark"] .pt-cell.metalloid    { background: #1a1535; }
+    [data-theme="dark"] .pt-cell.halogen      { background: #2a0d0d; }
+    [data-theme="dark"] .pt-cell.noble        { background: #122010; }
+    [data-theme="dark"] .pt-cell.lanthanide   { background: #2a0d1e; }
+    [data-theme="dark"] .pt-cell.actinide     { background: #1e1a15; }
+
+    /* ── ELEMENT DETAIL ── */
+    .el-detail {
+      background: var(--bg-card);
+      border: 1px solid var(--teal-mid);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-top: 1rem;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .el-detail.show { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    .el-sym { font-size: 52px; font-weight: 800; color: var(--teal); line-height: 1; }
+    .el-name { font-size: 20px; font-weight: 600; }
+    .el-z { font-size: 13px; color: var(--text-muted); }
+
+    /* ── TABLE ── */
+    table.prop { width: 100%; font-size: 13px; border-collapse: collapse; }
+    table.prop td { padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    table.prop td:first-child { color: var(--text-muted); }
+    table.prop td:last-child { font-weight: 500; text-align: right; }
+    table.eq { width: 100%; font-size: 13px; border-collapse: collapse; }
+    table.eq th { font-size: 11px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.eq td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+    /* ── LEGEND ── */
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); }
+    .legend-dot { width: 13px; height: 13px; border-radius: 3px; border: 1px solid var(--border); }
+
+    /* ── PH ── */
+    .ph-bar { height: 22px; border-radius: 20px; background: linear-gradient(to right,#d62020,#e06010,#d4b000,#8cc800,#1a9e1a,#1488c8,#0050c8,#5000b8,#7800a0); margin: 8px 0; position: relative; }
+    .ph-marker { position: absolute; top: -6px; width: 3px; height: 34px; background: var(--text); border-radius: 2px; transition: left 0.4s cubic-bezier(0.34,1.56,0.64,1); transform: translateX(-50%); }
+    .ph-scale-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-hint); margin-bottom: 2px; }
+
+    /* ── SOLUTIONS GRID ── */
+    .solutions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .sol-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sol-item:hover { border-color: var(--teal-mid); background: var(--teal-light); }
+    .sol-name { font-weight: 600; font-size: 13px; }
+    .sol-ph { color: var(--teal); font-weight: 700; font-size: 14px; }
+
+    /* ── REACTIONS ── */
+    .rxn-item { background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 8px; border-left: 3px solid var(--teal-mid); }
+    .rxn-eq { font-size: 14.5px; font-weight: 600; font-family: 'Courier New', monospace; }
+    .rxn-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── CONVERT RESULT ── */
+    .convert-rows p { padding: 4px 0; font-size: 13.5px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+    .convert-rows p span { font-weight: 600; color: var(--teal); }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; padding: 1.5rem; font-size: 12px; color: var(--text-hint); border-top: 1px solid var(--border); margin-top: 2rem; }
+
+    /* ── BADGE ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-teal { background: var(--teal-light); color: var(--teal); }
+    .badge-blue { background: var(--blue-light); color: var(--blue); }
+    .badge-amber { background: var(--amber-light); color: var(--amber); }
+    .badge-red { background: var(--red-light); color: var(--red); }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1><i class="fa-solid fa-flask"></i> ChemLab — Portal Kimia Interaktif</h1>
+  <div class="header-right">
+    <button class="theme-btn" onclick="toggleTheme()" title="Ganti tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav">
+  <button class="nav-btn active" onclick="switchTab('periodik',this)"><i class="fa-solid fa-table"></i> Periodik</button>
+  <button class="nav-btn" onclick="switchTab('kalkulator',this)"><i class="fa-solid fa-calculator"></i> Kalkulator</button>
+  <button class="nav-btn" onclick="switchTab('konversi',this)"><i class="fa-solid fa-arrows-rotate"></i> Konversi</button>
+  <button class="nav-btn" onclick="switchTab('ph',this)"><i class="fa-solid fa-droplet"></i> pH</button>
+  <button class="nav-btn" onclick="switchTab('rumus',this)"><i class="fa-solid fa-book"></i> Rumus</button>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="nav-label">Menu</div>
+    <button class="nav-btn active" id="sb-periodik" onclick="switchTab('periodik',this)"><i class="fa-solid fa-table-cells"></i> Tabel Periodik</button>
+    <button class="nav-btn" id="sb-kalkulator" onclick="switchTab('kalkulator',this)"><i class="fa-solid fa-calculator"></i> Kalkulator</button>
+    <button class="nav-btn" id="sb-konversi" onclick="switchTab('konversi',this)"><i class="fa-solid fa-arrows-rotate"></i> Konversi Satuan</button>
+    <button class="nav-btn" id="sb-ph" onclick="switchTab('ph',this)"><i class="fa-solid fa-droplet"></i> pH &amp; Larutan</button>
+    <button class="nav-btn" id="sb-rumus" onclick="switchTab('rumus',this)"><i class="fa-solid fa-book-open"></i> Rumus &amp; Konstanta</button>
+    <div style="margin-top:2rem; padding:0 0.5rem">
+      <div class="nav-label">Info</div>
+      <p style="font-size:11.5px; color:var(--text-hint); line-height:1.6">Website kimia interaktif — tabel periodik, kalkulator mol &amp; gas, konversi satuan, dan pH larutan.</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ===== TABEL PERIODIK ===== -->
+    <div id="panel-periodik" class="panel active">
+      <div class="page-title"><i class="fa-solid fa-table-cells"></i> Tabel Periodik Unsur</div>
+      <div class="card">
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#dcf5ea"></div> Nonlogam</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fff3d6"></div> Alkali</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ffe9b5"></div> Alkali tanah</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ddeeff"></div> Transisi</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#eae5ff"></div> Metaloid</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ffe0e0"></div> Halogen</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e8f7d0"></div> Gas mulia</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fde8f4"></div> Lantanida</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ede8e0"></div> Aktinida</div>
+        </div>
+        <p style="font-size:12px;color:var(--text-hint);margin-bottom:10px"><i class="fa-solid fa-circle-info"></i> Klik unsur untuk melihat detail lengkap</p>
+        <div class="pt-scroll">
+          <div id="pt-grid" class="pt-grid"></div>
+        </div>
+      </div>
+      <div id="el-detail" class="el-detail">
+        <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px">
+          <div>
+            <div class="el-sym" id="d-sym">H</div>
+            <div class="el-z" id="d-z">Z = 1</div>
+          </div>
+          <div style="flex:1;min-width:160px">
+            <div class="el-name" id="d-name">Hidrogen</div>
+            <div id="d-cat" style="font-size:13px;color:var(--text-muted);margin:4px 0 8px"></div>
+            <span id="d-state-badge" class="badge badge-teal"></span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <table class="prop" id="d-prop1"></table>
+          <table class="prop" id="d-prop2"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== KALKULATOR ===== -->
+    <div id="panel-kalkulator" class="panel">
+      <div class="page-title"><i class="fa-solid fa-calculator"></i> Kalkulator Kimia</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-atom"></i> Massa Molar</div>
+          <div class="mb8"><label>Rumus Kimia (contoh: H2O, NaCl, C6H12O6, Ca3(PO4)2)</label>
+            <input type="text" id="molar-input" placeholder="H2O" value="H2O">
+          </div>
+          <button class="btn" onclick="calcMolar()"><i class="fa-solid fa-equals"></i> Hitung</button>
+          <div class="result-box" id="molar-result">Masukkan rumus kimia</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> Stoikiometri (Mol)</div>
+          <div class="mb8"><label>Massa zat (gram)</label><input type="number" id="sto-mass" placeholder="18" value="18"></div>
+          <div class="mb8"><label>Massa molar (g/mol)</label><input type="number" id="sto-mr" placeholder="18" value="18"></div>
+          <button class="btn" onclick="calcMol()"><i class="fa-solid fa-equals"></i> Hitung Mol</button>
+          <div class="result-box" id="mol-result"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-percent"></i> Konsentrasi Larutan</div>
+          <div class="mb8"><label>Jenis Perhitungan</label>
+            <select id="konsen-type" onchange="updateKonsenForm()">
+              <option value="molaritas">Molaritas (M = mol/L)</option>
+              <option value="molalitas">Molalitas (m = mol/kg)</option>
+              <option value="persen">Persen Massa (%)</option>
+              <option value="normalitas">Normalitas (N)</option>
+            </select>
+          </div>
+          <div id="konsen-form"></div>
+          <button class="btn" onclick="calcKonsen()"><i class="fa-solid fa-equals"></i> Hitung</button>
+          <div class="result-box" id="konsen-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-wind"></i> Hukum Gas Ideal (PV = nRT)</div>
+          <div class="mb8"><label>Variabel yang dicari</label>
+            <select id="gas-find" onchange="updateGasForm()">
+              <option value="P">Tekanan P (atm)</option>
+              <option value="V">Volume V (L)</option>
+              <option value="n">Jumlah mol n</option>
+              <option value="T">Suhu T (K)</option>
+            </select>
+          </div>
+          <div id="gas-form" class="grid-2" style="gap:8px"></div>
+          <button class="btn" style="margin-top:8px" onclick="calcGas()"><i class="fa-solid fa-equals"></i> Hitung</button>
+          <div class="result-box" id="gas-result"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-vial"></i> Kelarutan &amp; Ksp</div>
+        <div class="grid-3">
+          <div class="mb8"><label>Rumus garam (AgCl, BaSO4, Ca3(PO4)2 dll.)</label><input type="text" id="ksp-formula" placeholder="AgCl" value="AgCl"></div>
+          <div class="mb8"><label>Tipe garam</label>
+            <select id="ksp-type">
+              <option value="AB">AB (misal AgCl, BaSO₄)</option>
+              <option value="AB2">AB₂ (misal MgCl₂, PbI₂)</option>
+              <option value="A2B">A₂B (misal Ag₂S, Li₂CO₃)</option>
+              <option value="AB3">AB₃ (misal AlF₃)</option>
+              <option value="A2B3">A₂B₃ (misal Al₂S₃)</option>
+            </select>
+          </div>
+          <div class="mb8"><label>Nilai Ksp</label><input type="text" id="ksp-val" placeholder="1.8e-10" value="1.8e-10"></div>
+        </div>
+        <button class="btn" onclick="calcKsp()"><i class="fa-solid fa-equals"></i> Hitung Kelarutan</button>
+        <div class="result-box" id="ksp-result">Masukkan data untuk menghitung kelarutan</div>
+      </div>
+    </div>
+
+    <!-- ===== KONVERSI ===== -->
+    <div id="panel-konversi" class="panel">
+      <div class="page-title"><i class="fa-solid fa-arrows-rotate"></i> Konversi Satuan</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-thermometer-half"></i> Suhu</div>
+          <div class="mb8"><label>Nilai</label>
+            <div class="row">
+              <div><input type="number" id="temp-val" value="100" oninput="convertTemp()"></div>
+              <select class="unit" id="temp-from" onchange="convertTemp()" style="width:80px">
+                <option>°C</option><option>°F</option><option>K</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box convert-rows" id="temp-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-weight-hanging"></i> Massa</div>
+          <div class="mb8"><label>Nilai</label>
+            <div class="row">
+              <div><input type="number" id="mass-val" value="1" oninput="convertMass()"></div>
+              <select class="unit" id="mass-from" onchange="convertMass()" style="width:80px">
+                <option>g</option><option>kg</option><option>mg</option><option>μg</option><option>lb</option><option>oz</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box convert-rows" id="mass-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-gauge"></i> Tekanan</div>
+          <div class="mb8">
+            <div class="row">
+              <div><input type="number" id="pres-val" value="1" oninput="convertPres()"></div>
+              <select class="unit" id="pres-from" onchange="convertPres()" style="width:80px">
+                <option>atm</option><option>Pa</option><option>kPa</option><option>bar</option><option>mmHg</option><option>psi</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box convert-rows" id="pres-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-bolt"></i> Energi</div>
+          <div class="mb8">
+            <div class="row">
+              <div><input type="number" id="ener-val" value="1" oninput="convertEner()"></div>
+              <select class="unit" id="ener-from" onchange="convertEner()" style="width:80px">
+                <option>J</option><option>kJ</option><option>cal</option><option>kcal</option><option>eV</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box convert-rows" id="ener-result"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-flask"></i> Volume</div>
+        <div class="grid-2">
+          <div class="mb8">
+            <div class="row">
+              <div><input type="number" id="vol-val" value="1" oninput="convertVol()"></div>
+              <select class="unit" id="vol-from" onchange="convertVol()" style="width:70px">
+                <option>L</option><option>mL</option><option>m³</option><option>cm³</option><option>ft³</option><option>gal</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box convert-rows" id="vol-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== pH ===== -->
+    <div id="panel-ph" class="panel">
+      <div class="page-title"><i class="fa-solid fa-droplet"></i> pH &amp; Larutan</div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-flask-vial"></i> Kalkulator pH</div>
+        <div class="grid-2">
+          <div>
+            <div class="mb8"><label>Jenis Perhitungan</label>
+              <select id="ph-type" onchange="updatePhForm()">
+                <option value="strong-acid">Asam Kuat (HCl, HNO₃, H₂SO₄)</option>
+                <option value="strong-base">Basa Kuat (NaOH, KOH)</option>
+                <option value="weak-acid">Asam Lemah (CH₃COOH, HF)</option>
+                <option value="weak-base">Basa Lemah (NH₃)</option>
+                <option value="from-ph">Dari Nilai pH → cari [H⁺][OH⁻]</option>
+              </select>
+            </div>
+            <div id="ph-form"></div>
+            <button class="btn" onclick="calcPh()"><i class="fa-solid fa-equals"></i> Hitung pH</button>
+          </div>
+          <div>
+            <div class="result-box" id="ph-result" style="min-height:80px"></div>
+            <div style="margin-top:16px">
+              <div class="ph-scale-labels"><span>0</span><span>Asam</span><span>7 Netral</span><span>Basa</span><span>14</span></div>
+              <div class="ph-bar"><div class="ph-marker" id="ph-marker" style="left:50%"></div></div>
+              <div id="ph-class" style="text-align:center;margin-top:8px;font-size:13px;color:var(--text-muted);font-weight:500">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-list"></i> pH Larutan Sehari-hari</div>
+        <p style="font-size:12px;color:var(--text-hint);margin-bottom:10px">Klik untuk mengisi kalkulator</p>
+        <div class="solutions-grid" id="solutions-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-flask-2"></i> Buffer — Henderson-Hasselbalch</div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">pH = pKa + log([A⁻]/[HA])</p>
+        <div class="grid-3">
+          <div class="mb8"><label>pKa asam lemah</label><input type="number" id="buf-pka" placeholder="4.74" value="4.74"></div>
+          <div class="mb8"><label>[A⁻] basa konjugat (M)</label><input type="number" id="buf-base" placeholder="0.1" value="0.1"></div>
+          <div class="mb8"><label>[HA] asam (M)</label><input type="number" id="buf-acid" placeholder="0.1" value="0.1"></div>
+        </div>
+        <button class="btn" onclick="calcBuffer()"><i class="fa-solid fa-equals"></i> Hitung pH Buffer</button>
+        <div class="result-box" id="buf-result"></div>
+      </div>
+    </div>
+
+    <!-- ===== RUMUS ===== -->
+    <div id="panel-rumus" class="panel">
+      <div class="page-title"><i class="fa-solid fa-book-open"></i> Rumus &amp; Konstanta</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-infinity"></i> Konstanta Penting</div>
+          <table class="eq">
+            <tr><th>Simbol</th><th>Nama</th><th>Nilai</th></tr>
+            <tr><td>R</td><td>Konstanta gas ideal</td><td>8,314 J/(mol·K)</td></tr>
+            <tr><td>Nₐ</td><td>Bilangan Avogadro</td><td>6,022 × 10²³ /mol</td></tr>
+            <tr><td>F</td><td>Konstanta Faraday</td><td>96.485 C/mol</td></tr>
+            <tr><td>h</td><td>Konstanta Planck</td><td>6,626 × 10⁻³⁴ J·s</td></tr>
+            <tr><td>c</td><td>Kecepatan cahaya</td><td>3,00 × 10⁸ m/s</td></tr>
+            <tr><td>kB</td><td>Konstanta Boltzmann</td><td>1,381 × 10⁻²³ J/K</td></tr>
+            <tr><td>e</td><td>Muatan elektron</td><td>1,602 × 10⁻¹⁹ C</td></tr>
+            <tr><td>me</td><td>Massa elektron</td><td>9,109 × 10⁻³¹ kg</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-superscript"></i> Rumus Utama</div>
+          <table class="eq">
+            <tr><th>Rumus</th><th>Keterangan</th></tr>
+            <tr><td><em>PV = nRT</em></td><td>Hukum gas ideal</td></tr>
+            <tr><td><em>pH = −log[H⁺]</em></td><td>Keasaman larutan</td></tr>
+            <tr><td><em>M = n / V</em></td><td>Molaritas</td></tr>
+            <tr><td><em>n = m / Mr</em></td><td>Jumlah mol</td></tr>
+            <tr><td><em>ΔG = ΔH − TΔS</em></td><td>Energi Gibbs</td></tr>
+            <tr><td><em>E = hf</em></td><td>Energi foton</td></tr>
+            <tr><td><em>Kw = [H⁺][OH⁻]</em></td><td>Ion product air = 10⁻¹⁴</td></tr>
+            <tr><td><em>ΔE = mc²</em></td><td>Kesetaraan massa-energi</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-atom"></i> Konfigurasi Elektron (Aufbau)</div>
+        <div class="grid-2">
+          <div>
+            <div class="mb8"><label>Nomor Atom Z (1–118)</label>
+              <div class="row">
+                <div><input type="number" id="config-z" min="1" max="118" value="26"></div>
+                <button class="btn" onclick="calcConfig()"><i class="fa-solid fa-atom"></i> Hitung</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-box" id="config-result">Masukkan nomor atom</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-arrows-left-right-to-line"></i> Persamaan Reaksi Umum</div>
+        <div id="reactions-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  ChemLab — Portal Kimia Interaktif &nbsp;·&nbsp; Dibuat dengan HTML, CSS &amp; JavaScript murni
+</footer>
+
+<script>
+/* ─── DATA ─── */
+const elements=[
+  {z:1,sym:"H",name:"Hidrogen",cat:"nonmetal",mass:1.008,state:"gas",group:1,period:1,el_neg:2.2,config:"1s¹",bp:-252.9,mp:-259.1,density:0.00009},
+  {z:2,sym:"He",name:"Helium",cat:"noble",mass:4.003,state:"gas",group:18,period:1,el_neg:0,config:"1s²",bp:-268.9,mp:-272.2,density:0.000178},
+  {z:3,sym:"Li",name:"Litium",cat:"alkali",mass:6.941,state:"solid",group:1,period:2,el_neg:0.98,config:"[He] 2s¹",bp:1347,mp:180.5,density:0.534},
+  {z:4,sym:"Be",name:"Berilium",cat:"alkali-earth",mass:9.012,state:"solid",group:2,period:2,el_neg:1.57,config:"[He] 2s²",bp:2471,mp:1287,density:1.85},
+  {z:5,sym:"B",name:"Boron",cat:"metalloid",mass:10.811,state:"solid",group:13,period:2,el_neg:2.04,config:"[He] 2s² 2p¹",bp:2076,mp:2076,density:2.34},
+  {z:6,sym:"C",name:"Karbon",cat:"nonmetal",mass:12.011,state:"solid",group:14,period:2,el_neg:2.55,config:"[He] 2s² 2p²",bp:3642,mp:3642,density:2.267},
+  {z:7,sym:"N",name:"Nitrogen",cat:"nonmetal",mass:14.007,state:"gas",group:15,period:2,el_neg:3.04,config:"[He] 2s² 2p³",bp:-195.8,mp:-210,density:0.00125},
+  {z:8,sym:"O",name:"Oksigen",cat:"nonmetal",mass:15.999,state:"gas",group:16,period:2,el_neg:3.44,config:"[He] 2s² 2p⁴",bp:-183,mp:-218.3,density:0.00143},
+  {z:9,sym:"F",name:"Fluor",cat:"halogen",mass:18.998,state:"gas",group:17,period:2,el_neg:3.98,config:"[He] 2s² 2p⁵",bp:-188.1,mp:-219.6,density:0.00170},
+  {z:10,sym:"Ne",name:"Neon",cat:"noble",mass:20.180,state:"gas",group:18,period:2,el_neg:0,config:"[He] 2s² 2p⁶",bp:-246.1,mp:-248.6,density:0.0009},
+  {z:11,sym:"Na",name:"Natrium",cat:"alkali",mass:22.990,state:"solid",group:1,period:3,el_neg:0.93,config:"[Ne] 3s¹",bp:883,mp:97.79,density:0.968},
+  {z:12,sym:"Mg",name:"Magnesium",cat:"alkali-earth",mass:24.305,state:"solid",group:2,period:3,el_neg:1.31,config:"[Ne] 3s²",bp:1090,mp:650,density:1.738},
+  {z:13,sym:"Al",name:"Aluminium",cat:"transition",mass:26.982,state:"solid",group:13,period:3,el_neg:1.61,config:"[Ne] 3s² 3p¹",bp:2519,mp:660.3,density:2.7},
+  {z:14,sym:"Si",name:"Silikon",cat:"metalloid",mass:28.086,state:"solid",group:14,period:3,el_neg:1.90,config:"[Ne] 3s² 3p²",bp:3265,mp:1414,density:2.329},
+  {z:15,sym:"P",name:"Fosfor",cat:"nonmetal",mass:30.974,state:"solid",group:15,period:3,el_neg:2.19,config:"[Ne] 3s² 3p³",bp:280.5,mp:44.15,density:1.823},
+  {z:16,sym:"S",name:"Belerang",cat:"nonmetal",mass:32.065,state:"solid",group:16,period:3,el_neg:2.58,config:"[Ne] 3s² 3p⁴",bp:444.6,mp:119.6,density:2.067},
+  {z:17,sym:"Cl",name:"Klor",cat:"halogen",mass:35.453,state:"gas",group:17,period:3,el_neg:3.16,config:"[Ne] 3s² 3p⁵",bp:-34.04,mp:-101.5,density:0.00321},
+  {z:18,sym:"Ar",name:"Argon",cat:"noble",mass:39.948,state:"gas",group:18,period:3,el_neg:0,config:"[Ne] 3s² 3p⁶",bp:-185.8,mp:-189.3,density:0.00178},
+  {z:19,sym:"K",name:"Kalium",cat:"alkali",mass:39.098,state:"solid",group:1,period:4,el_neg:0.82,config:"[Ar] 4s¹",bp:759,mp:63.5,density:0.862},
+  {z:20,sym:"Ca",name:"Kalsium",cat:"alkali-earth",mass:40.078,state:"solid",group:2,period:4,el_neg:1.0,config:"[Ar] 4s²",bp:1484,mp:842,density:1.54},
+  {z:21,sym:"Sc",name:"Skandium",cat:"transition",mass:44.956,state:"solid",group:3,period:4,el_neg:1.36,config:"[Ar] 3d¹ 4s²",bp:2836,mp:1541,density:2.985},
+  {z:22,sym:"Ti",name:"Titanium",cat:"transition",mass:47.867,state:"solid",group:4,period:4,el_neg:1.54,config:"[Ar] 3d² 4s²",bp:3287,mp:1668,density:4.506},
+  {z:23,sym:"V",name:"Vanadium",cat:"transition",mass:50.942,state:"solid",group:5,period:4,el_neg:1.63,config:"[Ar] 3d³ 4s²",bp:3407,mp:1910,density:6.0},
+  {z:24,sym:"Cr",name:"Kromium",cat:"transition",mass:51.996,state:"solid",group:6,period:4,el_neg:1.66,config:"[Ar] 3d⁵ 4s¹",bp:2671,mp:1907,density:7.15},
+  {z:25,sym:"Mn",name:"Mangan",cat:"transition",mass:54.938,state:"solid",group:7,period:4,el_neg:1.55,config:"[Ar] 3d⁵ 4s²",bp:2061,mp:1246,density:7.21},
+  {z:26,sym:"Fe",name:"Besi",cat:"transition",mass:55.845,state:"solid",group:8,period:4,el_neg:1.83,config:"[Ar] 3d⁶ 4s²",bp:2861,mp:1538,density:7.874},
+  {z:27,sym:"Co",name:"Kobalt",cat:"transition",mass:58.933,state:"solid",group:9,period:4,el_neg:1.88,config:"[Ar] 3d⁷ 4s²",bp:2927,mp:1495,density:8.9},
+  {z:28,sym:"Ni",name:"Nikel",cat:"transition",mass:58.693,state:"solid",group:10,period:4,el_neg:1.91,config:"[Ar] 3d⁸ 4s²",bp:2913,mp:1455,density:8.908},
+  {z:29,sym:"Cu",name:"Tembaga",cat:"transition",mass:63.546,state:"solid",group:11,period:4,el_neg:1.90,config:"[Ar] 3d¹⁰ 4s¹",bp:2562,mp:1084,density:8.96},
+  {z:30,sym:"Zn",name:"Seng",cat:"transition",mass:65.38,state:"solid",group:12,period:4,el_neg:1.65,config:"[Ar] 3d¹⁰ 4s²",bp:907,mp:419.5,density:7.134},
+  {z:31,sym:"Ga",name:"Galium",cat:"transition",mass:69.723,state:"solid",group:13,period:4,el_neg:1.81,config:"[Ar] 3d¹⁰ 4s² 4p¹",bp:2229,mp:29.76,density:5.91},
+  {z:32,sym:"Ge",name:"Germanium",cat:"metalloid",mass:72.63,state:"solid",group:14,period:4,el_neg:2.01,config:"[Ar] 3d¹⁰ 4s² 4p²",bp:2833,mp:938.3,density:5.323},
+  {z:33,sym:"As",name:"Arsen",cat:"metalloid",mass:74.922,state:"solid",group:15,period:4,el_neg:2.18,config:"[Ar] 3d¹⁰ 4s² 4p³",bp:887,mp:817,density:5.727},
+  {z:34,sym:"Se",name:"Selenium",cat:"nonmetal",mass:78.971,state:"solid",group:16,period:4,el_neg:2.55,config:"[Ar] 3d¹⁰ 4s² 4p⁴",bp:685,mp:221,density:4.809},
+  {z:35,sym:"Br",name:"Bromin",cat:"halogen",mass:79.904,state:"liquid",group:17,period:4,el_neg:2.96,config:"[Ar] 3d¹⁰ 4s² 4p⁵",bp:58.8,mp:-7.2,density:3.122},
+  {z:36,sym:"Kr",name:"Kripton",cat:"noble",mass:83.798,state:"gas",group:18,period:4,el_neg:3.0,config:"[Ar] 3d¹⁰ 4s² 4p⁶",bp:-153.4,mp:-157.4,density:0.00374},
+  {z:47,sym:"Ag",name:"Perak",cat:"transition",mass:107.868,state:"solid",group:11,period:5,el_neg:1.93,config:"[Kr] 4d¹⁰ 5s¹",bp:2162,mp:961.8,density:10.49},
+  {z:50,sym:"Sn",name:"Timah",cat:"transition",mass:118.710,state:"solid",group:14,period:5,el_neg:1.96,config:"[Kr] 4d¹⁰ 5s² 5p²",bp:2602,mp:231.9,density:7.287},
+  {z:53,sym:"I",name:"Iodin",cat:"halogen",mass:126.904,state:"solid",group:17,period:5,el_neg:2.66,config:"[Kr] 4d¹⁰ 5s² 5p⁵",bp:184.4,mp:113.7,density:4.933},
+  {z:56,sym:"Ba",name:"Barium",cat:"alkali-earth",mass:137.327,state:"solid",group:2,period:6,el_neg:0.89,config:"[Xe] 6s²",bp:1870,mp:727,density:3.51},
+  {z:79,sym:"Au",name:"Emas",cat:"transition",mass:196.967,state:"solid",group:11,period:6,el_neg:2.54,config:"[Xe] 4f¹⁴ 5d¹⁰ 6s¹",bp:2856,mp:1064.2,density:19.3},
+  {z:80,sym:"Hg",name:"Raksa",cat:"transition",mass:200.59,state:"liquid",group:12,period:6,el_neg:2.0,config:"[Xe] 4f¹⁴ 5d¹⁰ 6s²",bp:356.7,mp:-38.8,density:13.534},
+  {z:82,sym:"Pb",name:"Timbal",cat:"transition",mass:207.2,state:"solid",group:14,period:6,el_neg:2.33,config:"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²",bp:1749,mp:327.5,density:11.34},
+  {z:92,sym:"U",name:"Uranium",cat:"actinide",mass:238.029,state:"solid",group:3,period:7,el_neg:1.38,config:"[Rn] 5f³ 6d¹ 7s²",bp:4131,mp:1135,density:19.1},
+];
+
+const atomicMasses={H:1.008,He:4.003,Li:6.941,Be:9.012,B:10.811,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.18,Na:22.99,Mg:24.305,Al:26.982,Si:28.086,P:30.974,S:32.065,Cl:35.453,Ar:39.948,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.63,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.96,Ru:101.07,Rh:102.906,Pd:106.42,Ag:107.868,Cd:112.414,In:114.818,Sn:118.71,Sb:121.76,Te:127.6,I:126.904,Xe:131.293,Cs:132.905,Ba:137.327,La:138.905,Ce:140.116,Hf:178.49,Ta:180.948,W:183.84,Re:186.207,Os:190.23,Ir:192.217,Pt:195.084,Au:196.967,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Ra:226,Ac:227,Th:232.038,Pa:231.036,U:238.029};
+
+/* ─── DARK MODE ─── */
+function toggleTheme(){
+  const d=document.documentElement;
+  d.dataset.theme=d.dataset.theme==="dark"?"":"dark";
+  localStorage.setItem("theme",d.dataset.theme);
+}
+(()=>{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;})();
+
+/* ─── TAB SWITCH ─── */
+function switchTab(tab, btn){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("panel-"+tab).classList.add("active");
+  if(btn) btn.classList.add("active");
+  const sb=document.getElementById("sb-"+tab);
+  if(sb) sb.classList.add("active");
+}
+
+/* ─── PERIODIC TABLE ─── */
+const layout=[
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],
+  [3,4,0,0,0,0,0,0,0,0,0,0,5,6,7,8,9,10],
+  [11,12,0,0,0,0,0,0,0,0,0,0,13,14,15,16,17,18],
+  [19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36],
+  [37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54],
+  [55,56,0,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86],
+  [87,88,0,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118],
+];
+
+function buildPT(){
+  const grid=document.getElementById("pt-grid");
+  layout.forEach(row=>{
+    row.forEach(z=>{
+      const cell=document.createElement("div");
+      if(!z){cell.style.cssText="background:transparent;border:none;pointer-events:none";}
+      else{
+        const el=elements.find(e=>e.z===z);
+        cell.className="pt-cell "+(el?el.cat:"transition");
+        if(el){
+          cell.innerHTML=`<div class="num">${z}</div><div class="sym">${el.sym}</div><div class="nm">${el.name.substring(0,5)}</div>`;
+          cell.title=el.name+" ("+el.mass+" g/mol)";
+          cell.onclick=()=>showEl(el);
+        } else {
+          cell.innerHTML=`<div class="num">${z}</div><div class="sym">?</div>`;
+        }
+      }
+      cell.style.minWidth="44px";
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function showEl(el){
+  const catNames={nonmetal:"Nonlogam",alkali:"Logam Alkali","alkali-earth":"Logam Alkali Tanah",transition:"Logam Transisi/Post-transisi",metalloid:"Metaloid",halogen:"Halogen",noble:"Gas Mulia",lanthanide:"Lantanida",actinide:"Aktinida"};
+  document.getElementById("d-sym").textContent=el.sym;
+  document.getElementById("d-z").textContent="Z = "+el.z;
+  document.getElementById("d-name").textContent=el.name;
+  document.getElementById("d-cat").textContent=catNames[el.cat]||el.cat;
+  document.getElementById("d-state-badge").textContent=el.state==="gas"?"Fase Gas":el.state==="liquid"?"Fase Cair":"Fase Padat";
+  document.getElementById("d-prop1").innerHTML=
+    `<tr><td>Massa atom</td><td>${el.mass} g/mol</td></tr>
+     <tr><td>Konfigurasi e⁻</td><td>${el.config||"—"}</td></tr>
+     <tr><td>Golongan</td><td>${el.group}</td></tr>
+     <tr><td>Periode</td><td>${el.period}</td></tr>`;
+  document.getElementById("d-prop2").innerHTML=
+    `<tr><td>Wujud (25°C)</td><td>${el.state||"—"}</td></tr>
+     <tr><td>Elektronegativitas</td><td>${el.el_neg||"—"}</td></tr>
+     <tr><td>Titik didih</td><td>${el.bp!==undefined?el.bp+"°C":"—"}</td></tr>
+     <tr><td>Densitas</td><td>${el.density!==undefined?el.density+" g/cm³":"—"}</td></tr>`;
+  const d=document.getElementById("el-detail");
+  d.classList.add("show");
+  d.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* ─── MOLAR MASS ─── */
+function parseMolarMass(f){
+  let i=0;
+  function parse(){
+    let r=0;
+    while(i<f.length){
+      const ch=f[i];
+      if(ch===")") break;
+      if(ch==="("){i++;const inner=parse();i++;let s="";while(i<f.length&&/\d/.test(f[i])){s+=f[i];i++;}r+=inner*(parseInt(s)||1);}
+      else if(/[A-Z]/.test(ch)){
+        let sym=ch;i++;
+        while(i<f.length&&/[a-z]/.test(f[i])){sym+=f[i];i++;}
+        let s="";while(i<f.length&&/\d/.test(f[i])){s+=f[i];i++;}
+        const m=atomicMasses[sym];
+        if(!m) throw new Error(sym);
+        r+=m*(parseInt(s)||1);
+      } else i++;
+    }
+    return r;
+  }
+  try{i=0;return parse();}catch(e){return null;}
+}
+
+function calcMolar(){
+  const f=document.getElementById("molar-input").value.trim();
+  const m=parseMolarMass(f);
+  const el=document.getElementById("molar-result");
+  if(!m){el.innerHTML='<span style="color:var(--red)">Rumus tidak valid atau unsur tidak dikenal</span>';return;}
+  el.innerHTML=`Massa molar <strong>${f}</strong> = <span class="result-val">${m.toFixed(4)} g/mol</span>`;
+}
+
+function calcMol(){
+  const mass=parseFloat(document.getElementById("sto-mass").value);
+  const mr=parseFloat(document.getElementById("sto-mr").value);
+  const el=document.getElementById("mol-result");
+  if(isNaN(mass)||isNaN(mr)||mr===0){el.innerHTML="Isi semua field dengan benar";return;}
+  const mol=mass/mr;
+  el.innerHTML=`Mol = <span class="result-val">${mol.toFixed(5)} mol</span><div class="result-sub">${(mol*6.022e23).toExponential(3)} partikel (Avogadro)</div>`;
+}
+
+/* ─── KONSENTRASI ─── */
+function updateKonsenForm(){
+  const t=document.getElementById("konsen-type").value;
+  const f={
+    molaritas:`<div class="mb8"><label>Jumlah mol zat terlarut (mol)</label><input type="number" id="k1" placeholder="0.5" value="0.5"></div><div class="mb12"><label>Volume larutan (L)</label><input type="number" id="k2" placeholder="1" value="1"></div>`,
+    molalitas:`<div class="mb8"><label>Jumlah mol zat terlarut (mol)</label><input type="number" id="k1" placeholder="0.5" value="0.5"></div><div class="mb12"><label>Massa pelarut (kg)</label><input type="number" id="k2" placeholder="1" value="1"></div>`,
+    persen:`<div class="mb8"><label>Massa zat terlarut (g)</label><input type="number" id="k1" placeholder="10" value="10"></div><div class="mb12"><label>Massa larutan (g)</label><input type="number" id="k2" placeholder="100" value="100"></div>`,
+    normalitas:`<div class="mb8"><label>Jumlah ekivalen zat terlarut (eq)</label><input type="number" id="k1" placeholder="1" value="1"></div><div class="mb12"><label>Volume larutan (L)</label><input type="number" id="k2" placeholder="1" value="1"></div>`
+  };
+  document.getElementById("konsen-form").innerHTML=f[t];
+}
+
+function calcKonsen(){
+  const t=document.getElementById("konsen-type").value;
+  const v1=parseFloat(document.getElementById("k1").value);
+  const v2=parseFloat(document.getElementById("k2").value);
+  const el=document.getElementById("konsen-result");
+  if(isNaN(v1)||isNaN(v2)||v2===0){el.innerHTML="Input tidak valid";return;}
+  const units={molaritas:"M (mol/L)",molalitas:"m (mol/kg)",persen:"% (b/b)",normalitas:"N (eq/L)"};
+  const val=t==="persen"?v1/v2*100:v1/v2;
+  el.innerHTML=`Konsentrasi = <span class="result-val">${val.toFixed(4)} ${units[t]}</span>`;
+}
+
+/* ─── GAS IDEAL ─── */
+function updateGasForm(){
+  const find=document.getElementById("gas-find").value;
+  const labels={P:"Tekanan P (atm)",V:"Volume V (L)",n:"Jumlah mol n (mol)",T:"Suhu T (K)"};
+  const all=["P","V","n","T"];
+  let html="";
+  all.filter(v=>v!==find).forEach(v=>{
+    html+=`<div class="mb8"><label>${labels[v]}</label><input type="number" id="gas-${v}" placeholder="..."></div>`;
+  });
+  document.getElementById("gas-form").innerHTML=html;
+}
+
+function calcGas(){
+  const R=0.082057;
+  const find=document.getElementById("gas-find").value;
+  const g=v=>{const e=document.getElementById("gas-"+v);return e?parseFloat(e.value):NaN;};
+  const el=document.getElementById("gas-result");
+  let res,unit;
+  const [P,V,n,T]=[g("P"),g("V"),g("n"),g("T")];
+  if(find==="P"){if(isNaN(V)||isNaN(n)||isNaN(T)){el.innerHTML="Isi semua field";return;}res=n*R*T/V;unit="atm";}
+  else if(find==="V"){if(isNaN(P)||isNaN(n)||isNaN(T)){el.innerHTML="Isi semua field";return;}res=n*R*T/P;unit="L";}
+  else if(find==="n"){if(isNaN(P)||isNaN(V)||isNaN(T)){el.innerHTML="Isi semua field";return;}res=P*V/(R*T);unit="mol";}
+  else{if(isNaN(P)||isNaN(V)||isNaN(n)){el.innerHTML="Isi semua field";return;}res=P*V/(n*R);unit="K";}
+  el.innerHTML=`${find} = <span class="result-val">${res.toFixed(4)} ${unit}</span><div class="result-sub">R = 0.082057 L·atm/(mol·K)</div>`;
+}
+
+/* ─── KSP ─── */
+function calcKsp(){
+  const formula=document.getElementById("ksp-formula").value.trim()||"AB";
+  const ksp=parseFloat(document.getElementById("ksp-val").value);
+  const type=document.getElementById("ksp-type").value;
+  const el=document.getElementById("ksp-result");
+  if(isNaN(ksp)||ksp<=0){el.innerHTML="Masukkan nilai Ksp yang valid";return;}
+  const map={AB:{s:Math.sqrt(ksp),eq:"s²"},AB2:{s:Math.cbrt(ksp/4),eq:"4s³"},A2B:{s:Math.cbrt(ksp/4),eq:"4s³"},AB3:{s:Math.pow(ksp/27,0.25),eq:"27s⁴"},A2B3:{s:Math.pow(ksp/108,0.2),eq:"108s⁵"}};
+  const r=map[type];
+  el.innerHTML=`<strong>${formula}</strong> [tipe ${type}] — Ksp = ${ksp.toExponential(3)}<br>Ksp = ${r.eq} → kelarutan s = <span class="result-val">${r.s.toExponential(4)} mol/L</span>`;
+}
+
+/* ─── KONVERSI ─── */
+function rows(data){return`<div class="convert-rows">${Object.entries(data).map(([u,v])=>`<p>${u} <span>${v}</span></p>`).join("")}</div>`;}
+
+function convertTemp(){
+  const v=parseFloat(document.getElementById("temp-val").value);
+  const from=document.getElementById("temp-from").value;
+  if(isNaN(v)){document.getElementById("temp-result").innerHTML="";return;}
+  let C,F,K;
+  if(from==="°C"){C=v;F=v*9/5+32;K=v+273.15;}
+  else if(from==="°F"){C=(v-32)*5/9;F=v;K=C+273.15;}
+  else{K=v;C=v-273.15;F=C*9/5+32;}
+  document.getElementById("temp-result").innerHTML=rows({"°C":C.toFixed(3),"°F":F.toFixed(3),"K":K.toFixed(3)});
+}
+
+function convertMass(){
+  const v=parseFloat(document.getElementById("mass-val").value);
+  const from=document.getElementById("mass-from").value;
+  if(isNaN(v)){document.getElementById("mass-result").innerHTML="";return;}
+  const toG={g:1,kg:1000,mg:0.001,"μg":1e-6,lb:453.592,oz:28.3495};
+  const g=v*toG[from];
+  const d={};
+  Object.entries(toG).forEach(([u,f])=>{if(u!==from)d[u]=(g/f).toExponential(4);});
+  document.getElementById("mass-result").innerHTML=rows(d);
+}
+
+function convertPres(){
+  const v=parseFloat(document.getElementById("pres-val").value);
+  const from=document.getElementById("pres-from").value;
+  if(isNaN(v)){document.getElementById("pres-result").innerHTML="";return;}
+  const toPa={atm:101325,Pa:1,kPa:1000,bar:100000,mmHg:133.322,psi:6894.76};
+  const pa=v*toPa[from];
+  const d={};
+  Object.entries(toPa).forEach(([u,f])=>{if(u!==from)d[u]=(pa/f).toExponential(4);});
+  document.getElementById("pres-result").innerHTML=rows(d);
+}
+
+function convertEner(){
+  const v=parseFloat(document.getElementById("ener-val").value);
+  const from=document.getElementById("ener-from").value;
+  if(isNaN(v)){document.getElementById("ener-result").innerHTML="";return;}
+  const toJ={J:1,kJ:1000,cal:4.184,kcal:4184,eV:1.60218e-19};
+  const j=v*toJ[from];
+  const d={};
+  Object.entries(toJ).forEach(([u,f])=>{if(u!==from)d[u]=(j/f).toExponential(4);});
+  document.getElementById("ener-result").innerHTML=rows(d);
+}
+
+function convertVol(){
+  const v=parseFloat(document.getElementById("vol-val").value);
+  const from=document.getElementById("vol-from").value;
+  if(isNaN(v)){document.getElementById("vol-result").innerHTML="";return;}
+  const toL={L:1,mL:0.001,"m³":1000,"cm³":0.001,"ft³":28.3168,gal:3.78541};
+  const l=v*toL[from];
+  const d={};
+  Object.entries(toL).forEach(([u,f])=>{if(u!==from)d[u]=(l/f).toFixed(6);});
+  document.getElementById("vol-result").innerHTML=rows(d);
+}
+
+/* ─── pH ─── */
+function updatePhForm(){
+  const t=document.getElementById("ph-type").value;
+  const f={
+    "strong-acid":`<div class="mb12"><label>Konsentrasi asam kuat (M)</label><input type="number" id="ph-c" step="any" placeholder="0.01" value="0.01"></div>`,
+    "strong-base":`<div class="mb12"><label>Konsentrasi basa kuat (M)</label><input type="number" id="ph-c" step="any" placeholder="0.01" value="0.01"></div>`,
+    "weak-acid":`<div class="mb8"><label>Konsentrasi HA (M)</label><input type="number" id="ph-c" step="any" placeholder="0.1" value="0.1"></div><div class="mb12"><label>Ka</label><input type="number" id="ph-k" step="any" placeholder="1.8e-5" value="1.8e-5"></div>`,
+    "weak-base":`<div class="mb8"><label>Konsentrasi basa (M)</label><input type="number" id="ph-c" step="any" placeholder="0.1" value="0.1"></div><div class="mb12"><label>Kb</label><input type="number" id="ph-k" step="any" placeholder="1.8e-5" value="1.8e-5"></div>`,
+    "from-ph":`<div class="mb12"><label>Nilai pH (0–14)</label><input type="number" id="ph-direct" step="0.01" min="0" max="14" placeholder="7" value="7"></div>`
+  };
+  document.getElementById("ph-form").innerHTML=f[t];
+}
+
+function calcPh(){
+  const t=document.getElementById("ph-type").value;
+  const el=document.getElementById("ph-result");
+  let pH;
+  if(t==="strong-acid"){const c=parseFloat(document.getElementById("ph-c").value);if(!c||c<=0){el.innerHTML="Input tidak valid";return;}pH=-Math.log10(c);}
+  else if(t==="strong-base"){const c=parseFloat(document.getElementById("ph-c").value);if(!c||c<=0){el.innerHTML="Input tidak valid";return;}pH=14+Math.log10(c);}
+  else if(t==="weak-acid"){const c=parseFloat(document.getElementById("ph-c").value),Ka=parseFloat(document.getElementById("ph-k").value);if(!c||!Ka){el.innerHTML="Input tidak valid";return;}pH=-Math.log10(Math.sqrt(Ka*c));}
+  else if(t==="weak-base"){const c=parseFloat(document.getElementById("ph-c").value),Kb=parseFloat(document.getElementById("ph-k").value);if(!c||!Kb){el.innerHTML="Input tidak valid";return;}pH=14+Math.log10(Math.sqrt(Kb*c));}
+  else{const d=parseFloat(document.getElementById("ph-direct").value);if(isNaN(d)){el.innerHTML="Input tidak valid";return;}pH=d;}
+  pH=Math.max(0,Math.min(14,pH));
+  const H=Math.pow(10,-pH).toExponential(3),OH=Math.pow(10,-(14-pH)).toExponential(3);
+  const cls=pH<7?"⚠ Asam":pH>7?"🔵 Basa":"✅ Netral";
+  el.innerHTML=`pH = <span class="result-val">${pH.toFixed(3)}</span><div class="result-sub">[H⁺] = ${H} M &nbsp;·&nbsp; [OH⁻] = ${OH} M</div>`;
+  document.getElementById("ph-marker").style.left=(pH/14*100).toFixed(2)+"%";
+  document.getElementById("ph-class").textContent=`Larutan bersifat: ${cls}`;
+}
+
+function calcBuffer(){
+  const pKa=parseFloat(document.getElementById("buf-pka").value);
+  const base=parseFloat(document.getElementById("buf-base").value);
+  const acid=parseFloat(document.getElementById("buf-acid").value);
+  const el=document.getElementById("buf-result");
+  if(isNaN(pKa)||isNaN(base)||isNaN(acid)||acid===0){el.innerHTML="Input tidak valid";return;}
+  const pH=pKa+Math.log10(base/acid);
+  el.innerHTML=`pH Buffer = <span class="result-val">${pH.toFixed(3)}</span><div class="result-sub">pKa + log(${base}/${acid}) = ${pKa} + (${Math.log10(base/acid).toFixed(3)})</div>`;
+}
+
+const solutions=[
+  {name:"Air murni",ph:7.0,desc:"H₂O"},
+  {name:"HCl 0.1 M",ph:1.0,desc:"Asam klorida pekat"},
+  {name:"NaOH 0.1 M",ph:13.0,desc:"Natrium hidroksida"},
+  {name:"Cuka (1%)",ph:2.9,desc:"Asam asetat encer"},
+  {name:"Jus lemon",ph:2.3,desc:"Asam sitrat alami"},
+  {name:"Kopi",ph:5.0,desc:"Asam lemah"},
+  {name:"Darah manusia",ph:7.4,desc:"Buffer bikarbonat"},
+  {name:"NaCl jenuh",ph:7.0,desc:"Garam netral"},
+  {name:"Susu sapi",ph:6.5,desc:"Sedikit asam"},
+  {name:"Amonia 0.1 M",ph:11.1,desc:"Basa lemah"},
+  {name:"Air sabun",ph:9.5,desc:"Basa lemah"},
+  {name:"Air hujan normal",ph:5.6,desc:"CO₂ terlarut"},
+];
+
+function buildSolutions(){
+  document.getElementById("solutions-list").innerHTML=solutions.map(s=>`
+    <div class="sol-item" onclick="loadPh(${s.ph})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+        <div class="sol-name">${s.name}</div>
+        <div class="sol-ph">pH ${s.ph}</div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted)">${s.desc}</div>
+    </div>`).join("");
+}
+
+function loadPh(ph){
+  document.getElementById("ph-type").value="from-ph";
+  updatePhForm();
+  document.getElementById("ph-direct").value=ph;
+  calcPh();
+  document.getElementById("panel-ph").querySelector(".card").scrollIntoView({behavior:"smooth"});
+}
+
+/* ─── CONFIG ELEKTRON ─── */
+const orbs=["1s","2s","2p","3s","3p","4s","3d","4p","5s","4d","5p","6s","4f","5d","6p","7s","5f","6d"];
+const caps=[2,2,6,2,6,2,10,6,2,10,6,2,14,10,6,2,14,10];
+
+function calcConfig(){
+  const z=parseInt(document.getElementById("config-z").value);
+  const el=document.getElementById("config-result");
+  if(!z||z<1||z>118){el.innerHTML="Masukkan Z antara 1 dan 118";return;}
+  let rem=z,parts=[];
+  for(let i=0;i<orbs.length&&rem>0;i++){
+    const fill=Math.min(rem,caps[i]);
+    parts.push(`${orbs[i]}<sup>${fill}</sup>`);
+    rem-=fill;
+  }
+  el.innerHTML=`Z = ${z} <br><span style="font-size:15px;font-weight:600;color:var(--teal)">${parts.join(" ")}</span>`;
+}
+
+/* ─── REACTIONS ─── */
+const rxns=[
+  {eq:"2H₂ + O₂ → 2H₂O",desc:"Pembakaran hidrogen — menghasilkan air"},
+  {eq:"CaCO₃ → CaO + CO₂",desc:"Dekomposisi termal kalsium karbonat"},
+  {eq:"NaOH + HCl → NaCl + H₂O",desc:"Reaksi netralisasi asam-basa"},
+  {eq:"Fe + CuSO₄ → FeSO₄ + Cu",desc:"Pergeseran tunggal — besi menggantikan tembaga"},
+  {eq:"2Na + 2H₂O → 2NaOH + H₂↑",desc:"Natrium bereaksi dengan air"},
+  {eq:"CH₄ + 2O₂ → CO₂ + 2H₂O",desc:"Pembakaran sempurna metana"},
+  {eq:"N₂ + 3H₂ ⇌ 2NH₃",desc:"Sintesis amonia (Haber-Bosch)"},
+  {eq:"2HCl + Zn → ZnCl₂ + H₂↑",desc:"Logam seng bereaksi dengan asam klorida"},
+];
+
+function buildReactions(){
+  document.getElementById("reactions-list").innerHTML=rxns.map(r=>`
+    <div class="rxn-item">
+      <div class="rxn-eq">${r.eq}</div>
+      <div class="rxn-desc">${r.desc}</div>
+    </div>`).join("");
+}
+
+/* ─── INIT ─── */
+buildPT();
+buildSolutions();
+buildReactions();
+updateKonsenForm();
+updateGasForm();
+updatePhForm();
+convertTemp();
+convertMass();
+convertPres();
+convertEner();
+convertVol();
+</script>
+</body>
+</html>
